@@ -902,9 +902,8 @@ class AiHordeClient:
                 lang = locale.getlocale()[0][:2]
                 message = data["message"].get(lang, data["message"]["en"])
         except (HTTPError, URLError):
-            message = _(
-                "Failed to check for most recent version, check your Internet connection"
-            )
+            logging.error("Unable to check for most recent version")
+            message = _("Unable to connect to Internet, please check your connection")
         return message
 
     def get_balance(self) -> str:
@@ -1305,6 +1304,14 @@ class AiHordeClient:
                 self.informer.show_error(str(ex), url=ex.url)
             else:
                 self.informer.show_error(str(ex))
+            return ""
+        except URLError as ex:
+            log_exception(ex)
+            if data:
+                logging.debug(data)
+            self.informer.show_error(
+                _("Internet required, chek your connection: ") + f"'{ex}'."
+            )
             return ""
         except HTTPError as ex:
             if ex.code == 503:

@@ -155,6 +155,8 @@ def process(
     except IdentifiedError as ex:
         if ex.message == MESSAGE_PROCESS_INTERRUPTED:
             print("Expected interruption")
+        else:
+            raise
         if ah_client.status_url:
             print(f"Grab the image from {ah_client.status_url}")
 
@@ -164,9 +166,13 @@ def simple_sample(text) -> None:
     Configuration and calling
     """
     options, ah_client, informer = configuration(text)
-    process(options, ah_client, informer)
-    print(f"seed is {ah_client.settings['seed']}")
-    print(ah_client.get_full_description())
+    try:
+        process(options, ah_client, informer)
+        print(f"seed is {ah_client.settings['seed']}")
+        print(ah_client.get_full_description())
+    except Exception:
+        # Manage the exception, Internet connection is required
+        pass
 
 
 def cancel_sample(text) -> None:
@@ -272,8 +278,9 @@ def create_style():
 
 
 def main():
-    if sys.argv == 2:
+    if len(sys.argv) == 2:
         prompt = sys.argv[1]
+        print("Generating image for «{}»".format(prompt))
     else:
         prompts = (
             ("Una vaca dentro de una lavadora", "es"),
@@ -281,9 +288,14 @@ def main():
             "blue cat with purple mouse",
         )
         chosen = random.choice(prompts)
+
         if isinstance(chosen, tuple):
-            print(f"translating «{chosen[0]}»")
-            prompt = opustm_hf_translate(*chosen)
+            try:
+                print(f"translating «{chosen[0]}»")
+                prompt = opustm_hf_translate(*chosen)
+            except Exception:
+                print("💀💀💀💀💀 Internet problem")
+                sys.exit(1)
         else:
             prompt = chosen
         print(f"prompt is «{prompt}»")

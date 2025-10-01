@@ -9,7 +9,9 @@
 # https://github.com/ikks/aihorde-client/blob/main/LICENSE
 
 import json
+import logging
 from urllib.request import urlopen, Request
+from urllib.error import URLError
 
 API_TRANSLATE_GRADIO = "https://igortamara-opus-translate.hf.space/call/translate"
 
@@ -390,17 +392,25 @@ def opustm_hf_translate(
     headers = {"Content-Type": "application/json"}
     data = json.dumps({"data": [text, src_language, target_language]}).encode("utf-8")
     request = Request(API_TRANSLATE_GRADIO, headers=headers, data=data)
-    with urlopen(request, timeout=20) as response:
-        said = response.read()
-        translation_id = json.loads(said.decode("utf-8"))["event_id"]
-        headers = {"Accept": "text/event-stream"}
-        response = with_urllib3(API_TRANSLATE_GRADIO + "/" + translation_id, headers)
-        client = sseclient.SSEClient(response)
-        result = ""
-        for event in client.events():
-            result += event.data
+    try:
+        with urlopen(request, timeout=20) as response:
+            said = response.read()
+            translation_id = json.loads(said.decode("utf-8"))["event_id"]
+            headers = {"Accept": "text/event-stream"}
+            response = with_urllib3(
+                API_TRANSLATE_GRADIO + "/" + translation_id, headers
+            )
+            client = sseclient.SSEClient(response)
+            result = ""
+            for event in client.events():
+                result += event.data
 
-    return json.loads(result)[0]
+        return json.loads(result)[0]
+    except URLError:
+        logging.error(
+            "Internet problem when trying to translate. Check huggingface and translation service"
+        )
+        raise
 
 
 # print(translate("Me gusta como funciona", "Spanish"))
