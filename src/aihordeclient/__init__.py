@@ -395,7 +395,7 @@ class AiHordeClient:
             "Content-Type": "application/json",
             "Accept": "application/json",
             "apikey": self.api_key,
-            "Client-Agent": self.client_name,
+            "User-Agent": self.client_name,
         }
         self.informer: InformerFrontend = informer
         self.progress: float = 0.0
