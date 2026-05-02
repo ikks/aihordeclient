@@ -395,7 +395,7 @@ class AiHordeClient:
             "Content-Type": "application/json",
             "Accept": "application/json",
             "apikey": self.api_key,
-            "User-Agent": self.client_name,
+            "User-Agent": f"python-requests/2.31.0 ({self.client_name})",
         }
         self.informer: InformerFrontend = informer
         self.progress: float = 0.0
@@ -462,6 +462,7 @@ class AiHordeClient:
                 if os.name == "nt" and self.client_name == "AiHordeForGimp":
                     windowspython_nossl()
                 else:
+                    req = url if isinstance(url, Request) else Request(url, headers=self.headers)
                     with urlopen(url, timeout=timeout) as response:
                         if isinstance(url, Request):
                             logging.debug(f"Data arrived from {url.full_url}")
@@ -548,6 +549,7 @@ class AiHordeClient:
                 if os.name == "nt" and self.client_name == "AiHordeForGimp":
                     windowspython_nossl()
                 else:
+                    req = url if isinstance(url, Request) else Request(url, headers=self.headers)
                     with urlopen(url, timeout=timeout) as response:
                         logging.debug(f"Data arrived from {url}")
                         if only_read:
