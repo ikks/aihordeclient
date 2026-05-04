@@ -1,6 +1,6 @@
 [project]
 name = "aihordeclient"
-version = "0.5"
+version = "0.5.1"
 
 authors = [
   { name =  "Igor Támara", email = "igor.tamara@gmail.com" }

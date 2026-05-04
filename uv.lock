@@ -8,7 +8,7 @@ resolution-markers = [
 
 [[package]]
 name = "aihordeclient"
-version = "0.5"
+version = "0.5.1"
 source = { editable = "." }
 dependencies = [
     { name = "sseclient-py" },

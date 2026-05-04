@@ -396,6 +396,7 @@ class AiHordeClient:
             "Accept": "application/json",
             "apikey": self.api_key,
             "User-Agent": self.client_name,
+            "Client-Agent": self.client_name,
         }
         self.informer: InformerFrontend = informer
         self.progress: float = 0.0
@@ -574,7 +575,8 @@ class AiHordeClient:
         """
         url = self.MODEL_REQUIREMENTS_URL
         self.progress_text = _("Getting models reference...")
-        self.__url_open__(url)
+        request = Request(url, headers={"User-Agent": self.client_name})
+        self.__url_open__(request)
         return self.response_data
 
     def get_style_reference(self) -> Dict[str, Any]:
@@ -584,7 +586,8 @@ class AiHordeClient:
         """
         url = self.STYLE_REFERENCE_URL
         self.progress_text = _("Getting styles reference...")
-        self.__url_open__(url)
+        request = Request(url, headers={"User-Agent": self.client_name})
+        self.__url_open__(request)
         return self.response_data
 
     def get_model_status(self, type_model: str = "image") -> Dict[str, Any]:
@@ -595,7 +598,8 @@ class AiHordeClient:
         try:
             url = API_ROOT + "status/models"
             self.progress_text = _("Getting model status...")
-            self.__url_open__(url)
+            request = Request(url, headers={"User-Agent": self.client_name})
+            self.__url_open__(request)
             return self.response_data
         except (socket.timeout, TimeoutError) as ex:
             message = _(
@@ -649,7 +653,8 @@ class AiHordeClient:
         logging.debug("Getting requirements for models")
         url = self.MODEL_REQUIREMENTS_URL
         self.progress_text = _("Updating model requirements...")
-        self.__url_open__(url)
+        request = Request(url, headers={"User-Agent": self.client_name})
+        self.__url_open__(request)
         model_information = self.response_data
         self.model_reference = model_information
         req_info = {}
@@ -797,7 +802,8 @@ class AiHordeClient:
         self.progress_text = _("Updating Models...")
         self.__inform_progress__()
         try:
-            self.__url_open__(url)
+            request = Request(url, headers={"User-Agent": self.client_name})
+            self.__url_open__(request)
             del self.headers["X-Fields"]
         except (socket.timeout, TimeoutError):
             logging.error("Failed updating models due to timeout")
@@ -887,7 +893,8 @@ class AiHordeClient:
         try:
             # Check for updates by fetching version information from a URL
             url = self.url_version_update
-            self.__url_open__(url, 15)
+            request = Request(url, headers={"User-Agent": self.client_name})
+            self.__url_open__(request, 15)
             data = self.response_data
 
             # During this session we will not check for update again
@@ -1129,6 +1136,7 @@ class AiHordeClient:
             3.0 * options["max_wait_minutes"]
         )  # Percentage and minutes 100*ellapsed/(max_wait*60)
 
+        data = None
         self.progress_text = _("Contacting the Horde...")
         try:
             params = {
@@ -1305,14 +1313,6 @@ class AiHordeClient:
             else:
                 self.informer.show_error(str(ex))
             return ""
-        except URLError as ex:
-            log_exception(ex)
-            if data:
-                logging.debug(data)
-            self.informer.show_error(
-                _("Internet required, chek your connection: ") + f"'{ex}'."
-            )
-            return ""
         except HTTPError as ex:
             if ex.code == 503:
                 raise IdentifiedError(
@@ -1346,6 +1346,14 @@ class AiHordeClient:
                         ),
                         DISCORD_HELP,
                     )
+        except URLError as ex:
+            log_exception(ex)
+            if data:
+                logging.debug(data)
+            self.informer.show_error(
+                _("Internet required, chek your connection: ") + f"'{ex}'."
+            )
+            return ""
         except Exception as ex:
             log_exception(ex)
             self.informer.show_error(_("Service failed with: ") + f"'{ex}'.")
@@ -1395,7 +1403,8 @@ class AiHordeClient:
         """
         url = f"{API_ROOT}generate/check/{self.id}"
 
-        self.__url_open__(url)
+        request = Request(url, headers={"User-Agent": self.client_name})
+        self.__url_open__(request)
         data = self.response_data
 
         logging.debug(data)
@@ -1504,7 +1513,8 @@ class AiHordeClient:
         url = f"{API_ROOT}generate/status/{self.id}"
         self.progress_text = _("Fetching images...")
         self.__inform_progress__()
-        self.__url_open__(url)
+        request = Request(url, headers={"User-Agent": self.client_name})
+        self.__url_open__(request)
         data = self.response_data
         logging.debug(data)
         if len(data["generations"]) == 0:
@@ -1546,7 +1556,10 @@ class AiHordeClient:
                             _("Downloading image") + f" {cont}/{nimages}"
                         )
                     self.__inform_progress__()
-                    self.__url_open__(image["img"], only_read=True)
+                    request = Request(
+                        image["img"], headers={"User-Agent": self.client_name}
+                    )
+                    self.__url_open__(request, only_read=True)
                     bytes = self.response_data
                 else:
                     logging.debug(f"Storing embebed image {cont}")
