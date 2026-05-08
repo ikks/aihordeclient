@@ -367,6 +367,7 @@ class AiHordeClient:
             "Accept": "application/json",
             "apikey": self.api_key,
             "Client-Agent": self.client_name,
+            "User-Agent": self.client_name,
         }
         self.informer: InformerFrontend = informer
         self.progress: float = 0.0
@@ -417,7 +418,10 @@ class AiHordeClient:
                     self.response_data = json.loads(response.read().decode("utf-8"))
 
         def real_url_open():
-            logging.debug(f"starting request {url}")
+            try:
+                logging.debug(f"starting request {url.full_url}")
+            except:
+                logging.debug(f"starting request {url}")
             try:
                 if os.name == "nt" and self.client_name == "AiHordeForGimp":
                     windowspython_nossl()
@@ -539,7 +543,8 @@ class AiHordeClient:
         logging.debug("Getting requirements for models")
         url = self.MODEL_REQUIREMENTS_URL
         self.progress_text = _("Updating model requirements...")
-        self.__url_open__(url)
+        request = Request(url, headers={"User-Agent": self.client_name})
+        self.__url_open__(request)
         model_information = self.response_data
         req_info = {}
 
@@ -676,7 +681,8 @@ class AiHordeClient:
         self.progress_text = _("Updating Models...")
         self.__inform_progress__()
         try:
-            self.__url_open__(url)
+            request = Request(url, headers={"User-Agent": self.client_name})
+            self.__url_open__(request)
             del self.headers["X-Fields"]
         except TimeoutError:
             logging.debug("Failed updating models due to timeout")
@@ -775,7 +781,8 @@ class AiHordeClient:
         try:
             # Check for updates by fetching version information from a URL
             url = self.url_version_update
-            self.__url_open__(url, 15)
+            request = Request(url, headers={"User-Agent": self.client_name})
+            self.__url_open__(request, 15)
             data = self.response_data
 
             # During this session we will not check for update again
@@ -804,6 +811,7 @@ class AiHordeClient:
         if self.api_key == ANONYMOUS:
             return _("Register at ") + REGISTER_AI_HORDE_URL
         url = API_ROOT + "find_user"
+        self.headers["User-Agent"] = self.client_name
         request = Request(url, headers=self.headers)
         try:
             self.__url_open__(request, 15)
@@ -1031,7 +1039,8 @@ class AiHordeClient:
         """
         url = f"{ API_ROOT }generate/check/{ self.id }"
 
-        self.__url_open__(url)
+        request = Request(url, headers={"User-Agent": self.client_name})
+        self.__url_open__(request)
         data = self.response_data
 
         logging.debug(data)
@@ -1141,7 +1150,8 @@ class AiHordeClient:
         url = f"{ API_ROOT }generate/status/{ self.id }"
         self.progress_text = _("Fetching images...")
         self.__inform_progress__()
-        self.__url_open__(url)
+        request = Request(url, headers={"User-Agent": self.client_name})
+        self.__url_open__(request)
         data = self.response_data
         logging.debug(data)
 
@@ -1178,7 +1188,10 @@ class AiHordeClient:
                             _("Downloading image") + f" { cont }/{ nimages }"
                         )
                     self.__inform_progress__()
-                    self.__url_open__(image["img"], only_read=True)
+                    request = Request(
+                        image["img"], headers={"User-Agent": self.client_name}
+                    )
+                    self.__url_open__(request, only_read=True)
                     bytes = self.response_data
                 else:
                     logging.debug(f"Storing embebed image { cont }")
